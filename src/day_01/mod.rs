@@ -14,11 +14,30 @@ pub fn run() {
         })
         .collect();
 
-    println!("Day 1 Part 1: {:?}", part_1(&input));
-    println!("Day 1 Part 2: {:?}", part_2(&input));
+    let btree_counter = to_btree_counter(&input);
+
+    println!("Day 1 Part 1: {:?}", part_1(&btree_counter));
+    println!("Day 1 Part 2: {:?}", part_2(&btree_counter));
 }
 
-fn part_1(input: &[Container]) -> usize {
+fn part_1(input: &BTreeMap<usize, Vec<Container>>) -> usize {
+    input
+        .values()
+        .rev()
+        .flatten()
+        .take(3)
+        .fold(1, |acc, container| acc * container.id())
+}
+
+fn part_2(input: &BTreeMap<usize, Vec<Container>>) -> usize {
+    input
+        .values()
+        .flatten()
+        .take(3)
+        .fold(1, |acc, container| acc * container.id())
+}
+
+fn to_btree_counter(input: &[Container]) -> BTreeMap<usize, Vec<Container>> {
     let mut counter = HashMap::new();
 
     for container in input {
@@ -28,30 +47,16 @@ fn part_1(input: &[Container]) -> usize {
             .or_insert(1);
     }
 
-    println!("Input: {input:?}");
-    println!("Hashmap: {counter:?}");
+    let mut btree_counter: BTreeMap<usize, Vec<Container>> = BTreeMap::new();
 
-    let mut btree_counter: BTreeMap<usize, Vec<&Container>> = BTreeMap::new();
-
-    for (container, count) in &counter {
+    for (&container, count) in counter {
         btree_counter
-            .entry(*count)
+            .entry(count)
             .and_modify(|list| list.push(container))
             .or_insert(vec![container]);
     }
 
-    println!("BTree: {btree_counter:?}");
-
     btree_counter
-        .into_values()
-        .rev()
-        .flatten()
-        .take(3)
-        .fold(1, |acc, container| acc * container.id())
-}
-
-fn part_2(_input: &[Container]) -> isize {
-    unimplemented!("not implemented")
 }
 
 #[cfg(test)]
@@ -68,12 +73,19 @@ mod tests {
             })
             .collect();
 
-        assert_eq!(part_1(&input), 186_276);
+        assert_eq!(part_1(&to_btree_counter(&input)), 186_276);
     }
 
     #[test]
-    #[should_panic(expected = "not implemented")]
     fn test_part_2() {
-        unimplemented!("not implemented")
+        let input: Vec<Container> = to_string_vector("test_inputs/day_01.txt")
+            .iter()
+            .map(|line| {
+                line.parse()
+                    .unwrap_or_else(|_| panic!("Cannot parse line: {line}"))
+            })
+            .collect();
+
+        assert_eq!(part_2(&to_btree_counter(&input)), 193_050);
     }
 }
