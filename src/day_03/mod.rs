@@ -1,3 +1,5 @@
+mod forest;
+
 use crate::util::file_reader::to_string_vector;
 
 pub fn run() {
@@ -17,10 +19,43 @@ fn part_2(_input: &[String]) -> usize {
 
 #[cfg(test)]
 mod tests {
+    use super::*;
+
     #[test]
     #[should_panic(expected = "not implemented")]
     fn test_part_1() {
-        unimplemented!()
+        let one_square: Vec<String> = vec![
+            String::from("#.###"),
+            String::from(".##.#"),
+            String::from("##.##"),
+            String::from(".#.#."),
+            String::from(".##.#"),
+        ];
+        let two_square: Vec<String> = vec![
+            String::from("#..#"),
+            String::from(".##."),
+            String::from(".##."),
+            String::from("#..#"),
+        ];
+        let five_square: Vec<String> = vec![
+            String::from("#.#.#"),
+            String::from("....."),
+            String::from("#.#.#"),
+            String::from("....."),
+            String::from("#.#.#"),
+        ];
+        let thirty_square: Vec<String> = vec![
+            String::from("#####"),
+            String::from("#####"),
+            String::from("#####"),
+            String::from("#####"),
+            String::from("#####"),
+        ];
+
+        assert_eq!(part_1(&one_square), 1);
+        assert_eq!(part_1(&two_square), 2);
+        assert_eq!(part_1(&five_square), 5);
+        assert_eq!(part_1(&thirty_square), 30);
     }
 
     #[test]
