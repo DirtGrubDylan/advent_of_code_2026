@@ -1,37 +1,55 @@
+mod robot;
+
 use crate::util::file_reader::to_string_vector;
+use robot::Waypoint;
+use std::cmp::Reverse;
 
 pub fn run() {
-    let input: Vec<String> = to_string_vector("inputs/day_02.txt");
+    let input = to_string_vector("inputs/day_02.txt")
+        .first()
+        .cloned()
+        .expect("Input should have a single line");
 
     println!("Day 1 Part 1: {:?}", part_1(&input));
     println!("Day 1 Part 2: {:?}", part_2(&input));
 }
 
-fn part_1(_input: &[String]) -> usize {
-    unimplemented!()
+fn part_1(input: &str) -> usize {
+    input
+        .chars()
+        .map(Waypoint::from)
+        .fold((Waypoint::Red, 0), |(current_point, steps), next_point| {
+            (next_point, steps + current_point.distance_to(next_point))
+        })
+        .1
 }
 
-fn part_2(_input: &[String]) -> usize {
-    unimplemented!()
+fn part_2(input: &str) -> usize {
+    let start = Waypoint::Red;
+    let mut points: Vec<char> = input.chars().collect();
+
+    points.sort_by_key(|point| Reverse(start.distance_to(Waypoint::from(*point))));
+
+    part_1(&points.iter().collect::<String>())
 }
 
 #[cfg(test)]
 mod tests {
-    use super::*;
-
     #[test]
-    #[should_panic(expected = "File not found!")]
     fn test_part_1() {
-        let input: Vec<String> = to_string_vector("test_inputs/day_02.txt");
+        let inputs: Vec<&str> = vec!["obbvb", "roygbv", "vbgyor", "vvvvvv"];
 
-        assert_eq!(part_1(&input), 186_276);
+        let results: Vec<usize> = inputs.into_iter().map(super::part_1).collect();
+
+        assert_eq!(results, vec![16, 11, 30, 35]);
     }
 
     #[test]
-    #[should_panic(expected = "File not found!")]
     fn test_part_2() {
-        let input: Vec<String> = to_string_vector("test_inputs/day_02.txt");
+        let inputs: Vec<&str> = vec!["rybryb", "vrvbvg", "groovyyoyo", "roygbvroygbvroygbv"];
 
-        assert_eq!(part_2(&input), 193_050);
+        let results: Vec<usize> = inputs.into_iter().map(super::part_2).collect();
+
+        assert_eq!(results, vec![32, 33, 55, 103]);
     }
 }
