@@ -10,8 +10,8 @@ pub fn run() {
         .cloned()
         .expect("Input should have a single line");
 
-    println!("Day 1 Part 1: {:?}", part_1(&input));
-    println!("Day 1 Part 2: {:?}", part_2(&input));
+    println!("Day 2 Part 1: {:?}", part_1(&input));
+    println!("Day 2 Part 2: {:?}", part_2(&input));
 }
 
 fn part_1(input: &str) -> usize {
