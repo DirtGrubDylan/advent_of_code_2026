@@ -2,28 +2,29 @@ use std::fmt;
 
 use crate::util::grid::Grid;
 use crate::util::point_2d::Point2d;
+use std::collections::HashSet;
 
 #[derive(Debug, PartialEq, Clone, Copy)]
-enum Item {
+pub enum Plot {
     Empty,
     Tree,
 }
 
-impl From<char> for Item {
+impl From<char> for Plot {
     fn from(input: char) -> Self {
         match input {
-            '.' => Item::Empty,
-            '#' => Item::Tree,
-            _ => panic!("Could not parse '{input}' to an Item"),
+            '.' => Plot::Empty,
+            '#' => Plot::Tree,
+            _ => panic!("Could not parse '{input}' to an Plot"),
         }
     }
 }
 
-impl fmt::Display for Item {
+impl fmt::Display for Plot {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let string_value = match self {
-            Item::Empty => String::from("."),
-            Item::Tree => String::from("#"),
+            Plot::Empty => String::from("."),
+            Plot::Tree => String::from("#"),
         };
 
         write!(f, "{string_value}")
@@ -32,7 +33,24 @@ impl fmt::Display for Item {
 
 #[derive(Debug, PartialEq, Clone)]
 pub struct Forest {
-    map: Grid<Item>,
+    map: Grid<Plot>,
+    width: i32,
+}
+
+impl Forest {
+    pub fn width(&self) -> i32 {
+        self.width
+    }
+
+    pub fn tree_locations(&self) -> HashSet<Point2d<i32>> {
+        self.map
+            .iter()
+            .filter_map(|(point, plot)| match plot {
+                Plot::Tree => Some(*point),
+                _ => None,
+            })
+            .collect()
+    }
 }
 
 impl<const N: usize> From<&[&str; N]> for Forest {
@@ -51,6 +69,7 @@ impl From<&[&str]> for Forest {
 
 impl From<&[String]> for Forest {
     fn from(input: &[String]) -> Self {
+        let width = input.len().try_into().expect("input is too large");
         let mut map = Grid::default();
 
         for (row, line) in input.iter().enumerate() {
@@ -58,12 +77,12 @@ impl From<&[String]> for Forest {
                 map.insert_with_coords(
                     i32::try_from(col).unwrap(),
                     i32::try_from(row).unwrap(),
-                    &Item::from(c),
+                    &Plot::from(c),
                 );
             }
         }
 
-        Forest { map }
+        Forest { map, width }
     }
 }
 
@@ -80,23 +99,41 @@ mod tests {
     #[test]
     fn test_forest_from_str_array() {
         let expected_grid = Grid::from([
-            (Point2d::new(0, 0), Item::Empty),
-            (Point2d::new(1, 0), Item::Tree),
-            (Point2d::new(2, 0), Item::Empty),
-            (Point2d::new(0, 1), Item::Tree),
-            (Point2d::new(1, 1), Item::Tree),
-            (Point2d::new(2, 1), Item::Empty),
-            (Point2d::new(0, 2), Item::Empty),
-            (Point2d::new(1, 2), Item::Tree),
-            (Point2d::new(2, 2), Item::Empty),
-            (Point2d::new(0, 3), Item::Tree),
-            (Point2d::new(1, 3), Item::Tree),
-            (Point2d::new(2, 3), Item::Empty),
+            (Point2d::new(0, 0), Plot::Empty),
+            (Point2d::new(1, 0), Plot::Tree),
+            (Point2d::new(2, 0), Plot::Empty),
+            (Point2d::new(0, 1), Plot::Tree),
+            (Point2d::new(1, 1), Plot::Tree),
+            (Point2d::new(2, 1), Plot::Empty),
+            (Point2d::new(0, 2), Plot::Empty),
+            (Point2d::new(1, 2), Plot::Tree),
+            (Point2d::new(2, 2), Plot::Empty),
         ]);
 
-        let expected = Forest { map: expected_grid };
+        let expected = Forest {
+            map: expected_grid,
+            width: 3,
+        };
 
-        let result = Forest::from(&[".#.", "##.", ".#.", "##."]);
+        let result = Forest::from(&[".#.", "##.", ".#."]);
+
+        assert_eq!(result, expected);
+    }
+
+    #[test]
+    fn test_forest_tree_locations() {
+        let forest = Forest::from(&[".#.", "##.", ".#.", "##."]);
+
+        let expected = HashSet::from([
+            Point2d::new(1, 0),
+            Point2d::new(0, 1),
+            Point2d::new(1, 1),
+            Point2d::new(1, 2),
+            Point2d::new(0, 3),
+            Point2d::new(1, 3),
+        ]);
+
+        let result = forest.tree_locations();
 
         assert_eq!(result, expected);
     }
