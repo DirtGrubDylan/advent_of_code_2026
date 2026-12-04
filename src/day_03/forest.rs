@@ -47,7 +47,7 @@ impl Forest {
             .iter()
             .filter_map(|(point, plot)| match plot {
                 Plot::Tree => Some(*point),
-                _ => None,
+                Plot::Empty => None,
             })
             .collect()
     }
