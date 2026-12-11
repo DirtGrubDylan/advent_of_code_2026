@@ -1,3 +1,4 @@
+use std::collections::HashSet;
 use std::fmt;
 use std::str::FromStr;
 
@@ -66,13 +67,39 @@ impl fmt::Display for Button {
 }
 
 #[derive(Debug, PartialEq, Clone)]
-struct Microwave {
+pub struct Microwave {
     display: usize,
     buttons: Vec<Button>,
 }
 
 #[derive(Debug, PartialEq)]
-struct MicrowaveParseError;
+pub struct MicrowaveParseError;
+
+impl Microwave {
+    pub fn all_possible_displays(&self, button_limit: Option<usize>) -> HashSet<usize> {
+        let mut displays = HashSet::from([0]);
+
+        for _ in 0..button_limit.unwrap_or(usize::MAX) {
+            let mut was_modified = false;
+
+            for display in displays.clone() {
+                for button in &self.buttons {
+                    let new_display = button.apply_to(display);
+
+                    if new_display <= 9_999 {
+                        was_modified |= displays.insert(new_display);
+                    }
+                }
+            }
+
+            if !was_modified {
+                break;
+            }
+        }
+
+        displays
+    }
+}
 
 impl FromStr for Microwave {
     type Err = MicrowaveParseError;
@@ -170,5 +197,18 @@ mod tests {
         let result = input.parse();
 
         assert_eq!(result, Ok(expected));
+    }
+
+    #[test]
+    fn test_microwave_all_possible_displays_with_three_buttons() {
+        let microwave: Microwave = "[9] [*9] [/2] [1->9] [oct] [bksp]".parse().unwrap();
+
+        let expected = HashSet::from([
+            0, 1, 2, 4, 5, 8, 9, 11, 13, 36, 40, 49, 81, 89, 99, 119, 121, 143, 729, 819, 891, 999,
+        ]);
+
+        let result = microwave.all_possible_displays(Some(3));
+
+        assert_eq!(result, expected);
     }
 }
