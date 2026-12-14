@@ -1,5 +1,7 @@
 use crate::util::file_reader::to_string_vector;
 
+// https://play.rust-lang.org/?version=stable&mode=debug&edition=2024&gist=15028d42f18226d4e7151c8fcd04491c
+
 pub fn run() {
     let input = to_string_vector("inputs/day_07.txt");
 
