@@ -254,6 +254,29 @@ where
     }
 }
 
+impl<T> Div<T> for Point2d<T>
+where
+    T: Add<Output = T>
+        + AddAssign
+        + Sub<Output = T>
+        + SubAssign
+        + Mul<Output = T>
+        + MulAssign
+        + Div<Output = T>
+        + DivAssign
+        + Neg<Output = T>
+        + Rem<Output = T>
+        + Ord
+        + From<u8>
+        + Copy,
+{
+    type Output = Self;
+
+    fn div(self, rhs: T) -> Self::Output {
+        Point2d::new(self.x / rhs, self.y / rhs)
+    }
+}
+
 impl<T> DivAssign<Point2d<T>> for Point2d<T>
 where
     T: Add<Output = T>
